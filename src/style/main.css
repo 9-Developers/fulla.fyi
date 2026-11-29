@@ -7,37 +7,38 @@
 
 @theme inline {
   --font-sans:
-    "Mulish", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Mulish", sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Noto Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   --font-mono:
-    "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Source Code Pro", monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
 
   --color-accent: var(--accent);
-  --color-ui-control: var(--ui-control);
-  --color-ui-field: var(--ui-field);
-  --color-ui-hover: var(--ui-hover);
-  --color-ui-selected: var(--ui-selected);
-  --color-ui-action: var(--ui-action);
+  --color-button-hover: color-mix(in srgb, var(--accent) 70%, var(--ctp-text));
+  --color-control: var(--control);
+  --color-field: var(--field);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-action: var(--action);
 }
 
 @layer theme {
   :root {
-    --accent: var(--ctp-lavender);
-    --ui-control: var(--ctp-surface0);
-    --ui-field: var(--ctp-surface0);
-    --ui-hover: var(--ctp-surface1);
-    --ui-selected: var(--ctp-surface1);
-    --ui-action: var(--ctp-surface0);
-    --ui-overlay: var(--ctp-surface0);
+    --accent: var(--ctp-mauve);
+    --control: var(--ctp-surface0);
+    --field: var(--ctp-surface0);
+    --hover: var(--ctp-surface1);
+    --selected: var(--ctp-surface1);
+    --action: var(--ctp-surface0);
+    --overlay: var(--ctp-surface0);
   }
 
   [data-theme="latte"] {
     /* Keep dark text readable on hovered, selected, and elevated surfaces. */
-    --ui-hover: var(--ctp-mantle);
-    --ui-selected: var(--ctp-surface0);
-    --ui-field: var(--ctp-base);
-    --ui-overlay: var(--ctp-base);
+    --hover: var(--ctp-mantle);
+    --selected: var(--ctp-surface0);
+    --field: var(--ctp-base);
+    --overlay: var(--ctp-base);
   }
 }
 
@@ -47,7 +48,8 @@
 
 @layer base {
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-ctp-blue;
+    @apply outline-2;
+    @apply outline-ctp-lavender;
   }
 
   body {
@@ -70,8 +72,8 @@
   }
 
   button {
-    @apply bg-ui-control;
-    @apply hover:bg-ui-hover;
+    @apply bg-control;
+    @apply hover:bg-hover;
     @apply cursor-pointer;
     @apply p-2;
     @apply rounded-md;
@@ -132,10 +134,11 @@
 
   header {
     @apply bg-ctp-mantle;
-    @apply mb-8 md:mb-12;
+    @apply border-ctp-surface0;
+    @apply border-b;
+    @apply mb-8;
+    @apply md:mb-12;
     @apply py-2;
-    @apply shadow-accent;
-    @apply shadow-lg/30;
   }
 
   header a {
@@ -162,7 +165,7 @@
     @apply w-full;
   }
 
-  main a {
+  main a:where(:not(.welcome-action)) {
     @apply border-b;
     @apply border-accent;
     @apply border-dashed;
@@ -186,7 +189,7 @@
 
   nav a {
     @apply min-h-11 items-center px-3;
-    @apply hover:bg-ui-hover;
+    @apply hover:bg-hover;
     @apply flex;
     @apply md:flex-1;
     @apply md:flex-col;
@@ -230,7 +233,15 @@
   }
 
   .account-panel {
-    @apply mx-auto w-full max-w-lg rounded-xl border border-ctp-surface1 bg-ctp-mantle p-4 sm:p-6;
+    @apply bg-ctp-mantle;
+    @apply border;
+    @apply border-accent;
+    @apply max-w-lg;
+    @apply mx-auto;
+    @apply p-4;
+    @apply sm:p-6;
+    @apply rounded-xl;
+    @apply w-full;
   }
 
   .account-form {
@@ -238,7 +249,15 @@
   }
 
   .account-form input:not([type="hidden"]) {
-    @apply min-h-11 w-full min-w-0 rounded-md border border-ctp-overlay1 bg-ui-field px-3 text-ctp-text;
+    @apply bg-field;
+    @apply border;
+    @apply border-accent;
+    @apply min-h-11;
+    @apply min-w-0;
+    @apply px-3;
+    @apply rounded-md;
+    @apply text-ctp-text;
+    @apply w-full;
   }
 
   .account-form label {
@@ -251,7 +270,15 @@
 
   .account-form button,
   .settings .signup {
-    @apply min-h-11 rounded-md border border-ctp-text bg-ui-action px-4 font-semibold text-ctp-text hover:bg-ui-hover;
+    @apply bg-accent;
+    @apply hover:bg-button-hover;
+    @apply border;
+    @apply border-accent;
+    @apply font-semibold;
+    @apply min-h-11;
+    @apply px-4;
+    @apply rounded-md;
+    @apply text-ctp-crust;
   }
 
   .form-error {
@@ -300,6 +327,69 @@
     @apply text-sm;
   }
 
+  .welcome {
+    --welcome-tint-start: color-mix(
+      in srgb,
+      var(--accent) 22%,
+      var(--ctp-base)
+    );
+    --welcome-tint-end: color-mix(
+      in srgb,
+      var(--ctp-peach) 16%,
+      var(--ctp-base)
+    );
+
+    @apply mb-12 grid grid-cols-1 items-center gap-8 rounded-3xl border border-accent/55 px-5 py-9;
+    @apply md:mb-16 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-12 md:px-10 md:py-14;
+    background-color: var(--welcome-tint-start);
+    background-image: linear-gradient(
+      125deg in srgb,
+      var(--welcome-tint-start),
+      var(--welcome-tint-end)
+    );
+  }
+
+  .welcome-art {
+    @apply mx-auto w-full max-w-md rounded-2xl px-4 py-5 sm:px-6 sm:py-7 md:col-start-2 md:row-start-1;
+    /* The artwork contains a dark plum wordmark; keep it on a light surface in every flavor. */
+    background: linear-gradient(130deg in srgb, #ece3fa, #f9e6d2);
+  }
+
+  .welcome-logo {
+    @apply h-auto w-full;
+  }
+
+  .welcome-copy {
+    @apply min-w-0 text-center md:col-start-1 md:row-start-1 md:text-left;
+  }
+
+  .welcome-copy h2 {
+    @apply mx-auto max-w-[20ch] text-3xl leading-tight md:mx-0 md:text-4xl;
+    text-wrap: balance;
+  }
+
+  .welcome-copy p {
+    @apply mx-auto mb-6 max-w-[42ch] md:mx-0;
+  }
+
+  .welcome-action {
+    @apply bg-accent;
+    @apply hover:bg-button-hover;
+    @apply font-bold;
+    @apply inline-flex;
+    @apply items-center;
+    @apply justify-center;
+    @apply min-h-11;
+    @apply px-5;
+    @apply py-2;
+    @apply rounded-lg;
+    @apply text-ctp-crust;
+  }
+
+  .welcome-action:focus-visible {
+    outline-color: var(--ctp-text);
+  }
+
   .quote {
     @apply mb-6;
   }
@@ -336,30 +426,37 @@
   }
 
   .settings {
-    --nd-theme-surface: var(--ui-overlay);
+    --nd-theme-surface: var(--overlay);
     --nd-theme-text: var(--ctp-text);
-    @apply items-center whitespace-nowrap;
     @apply flex;
-    @apply flex-wrap justify-center;
+    @apply flex-wrap;
+    @apply justify-center;
+    @apply items-center;
+    @apply gap-2;
+    @apply md:gap-1;
     @apply md:shrink-0;
-    @apply gap-2 md:gap-4;
+    @apply whitespace-nowrap;
   }
 
   .settings a {
-    @apply min-h-11;
+    @apply hover:bg-hover;
     @apply flex;
     @apply flex-col;
+    @apply font-semibold;
     @apply justify-center;
+    @apply min-h-11;
+    @apply px-4;
+    @apply rounded-md;
   }
 }
 
 /* The shared theme switcher rules are unlayered. */
 .settings .nd-theme button[aria-pressed="true"] {
-  @apply bg-ui-selected;
+  @apply bg-selected;
 }
 
 .settings .nd-theme :is(summary, button):hover {
-  @apply bg-ui-hover;
+  @apply bg-hover;
 }
 
 @media (width < 48rem) {

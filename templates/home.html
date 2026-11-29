@@ -1,5 +1,17 @@
-{% extends "base.html" %} {% block content %}
-<h2>Your wishes, shared with your people</h2>
+{% extends "base.html" %}
+
+{% block content %}
+<section class="welcome" aria-labelledby="welcome-title">
+  <div class="welcome-art">
+    <img src="{{ crate::static_assets::static_url("images/fulla-logo.webp") }}" alt=""
+         width="960" height="320" class="welcome-logo">
+  </div>
+  <div class="welcome-copy">
+    <h2 id="welcome-title">Your wishes, shared with your people</h2>
+    <p>Make wishlists for the things you want and share them with friends and family.</p>
+    <a class="welcome-action" href="/register">Create an account</a>
+  </div>
+</section>
 
 <figure class="quote">
   <blockquote>
@@ -18,9 +30,6 @@
     </cite>
   </figcaption>
 </figure>
-
-<img src="{{ crate::static_assets::static_url("images/fulla-logo.webp") }}" alt="Fulla"
-     width="960" height="320" class="mx-auto my-6 block h-auto w-full max-w-md">
 
 <h2>Support</h2>
 
