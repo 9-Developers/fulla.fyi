@@ -54,7 +54,7 @@ locked build. Documentation-only changes do not require recompiling the app.
 Builds compile CSS and embed assets, so template and asset changes need a rebuild.
 Database tests require `DATABASE_URL` on a disposable PostgreSQL 18 server with
 database creation privileges. SQLx creates isolated databases; CI supplies Postgres.
-The FreeBSD `rust/freebsd/amd64` job uses the `postgres:18-freebsd15.1` service. After the build it
+The FreeBSD `rust/freebsd/amd64` job uses the `postgres:18-freebsd15.1-r1` service. After the build it
 runs `target/debug/fulla_fyi migrate` against that database, then runs the
 pinned `9dev-site-lib` OTLP smoke check with `--fulla target/debug/fulla_fyi`.
 The receiver is local and needs no Grafana credentials.
