@@ -7,7 +7,7 @@ on:
 jobs:
   licenses:
     name: Dependency licenses
-    runs-on: ci-rust
+    runs-on: rust/freebsd/amd64
     timeout-minutes: 20
     steps:
       - name: Check out repository
@@ -32,7 +32,7 @@ jobs:
 
   rust:
     name: Rust build
-    runs-on: ci-rust
+    runs-on: rust/freebsd/amd64
     timeout-minutes: 20
 
     env:
@@ -40,7 +40,7 @@ jobs:
 
     services:
       postgres:
-        image: git.9dev.tech/9-developers/ci-postgres:18
+        image: git.9dev.tech/9-developers/postgres:18-freebsd15.1-r1
         env:
           POSTGRES_USER: fulla_test
           POSTGRES_PASSWORD: fulla_test

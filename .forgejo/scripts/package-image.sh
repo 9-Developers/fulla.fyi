@@ -3,8 +3,8 @@ set -euo pipefail
 git diff --exit-code --stat -- public/main.css
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-# Debian Bookworm slim, linux/amd64 manifest.
-base=docker.io/library/debian@sha256:c67e92c8099ba22853ab4cfda7cfb494d253d6012ca82dee98ba8976772af018
+# Debian Trixie slim, linux/amd64 manifest; matches the railway/trixie build runner.
+base=docker.io/library/debian@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
 install -Dm755 "$1" "$work/root/app/fulla_fyi"
 install -Dm644 /etc/ssl/certs/ca-certificates.crt "$work/root/etc/ssl/certs/ca-certificates.crt"
 # The telemetry exporter links native TLS even when remote export is disabled.

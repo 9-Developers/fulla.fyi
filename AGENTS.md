@@ -54,7 +54,7 @@ locked build. Documentation-only changes do not require recompiling the app.
 Builds compile CSS and embed assets, so template and asset changes need a rebuild.
 Database tests require `DATABASE_URL` on a disposable PostgreSQL 18 server with
 database creation privileges. SQLx creates isolated databases; CI supplies Postgres.
-The FreeBSD `ci-rust` job uses the `ci-postgres:18` service. After the build it
+The FreeBSD `rust/freebsd/amd64` job uses the `postgres:18-freebsd15.1-r1` service. After the build it
 runs `target/debug/fulla_fyi migrate` against that database, then runs the
 pinned `9dev-site-lib` OTLP smoke check with `--fulla target/debug/fulla_fyi`.
 The receiver is local and needs no Grafana credentials.
@@ -187,12 +187,11 @@ sessions expire after seven days; anonymous form sessions expire after 30 minute
 
 ## CI and deployment
 
-Forgejo build CI uses `ci-rust` for Rust checks and `ci-go` for Railway
-configuration and Node deployment-gate tests. Rust and Go are supplied by the
-runners; the Rust job installs Tailwind 4.3.5 before checking formatting, strict
+Forgejo build CI uses `rust/freebsd/amd64` for license and Rust checks. Rust is
+supplied by the runner; the Rust job installs Tailwind 4.3.5 before checking formatting, strict
 Clippy, tests, and a locked build.
 
-`checks.yml` uses `ci-security` runners with preinstalled Gitleaks, Semgrep,
+`checks.yml` uses `security/freebsd/amd64` runners with preinstalled Gitleaks, Semgrep,
 and Trivy. It runs on pushes to `main` and through `workflow_call`; pull requests
 currently run build checks only. There are no separate trusted/untrusted security
 workflows or Socket scan. Keep repository secrets out of untrusted PR jobs.
@@ -207,10 +206,13 @@ database helper provisions a fresh volume. Register domains `beta.fulla.fyi` and
 `fulla.fyi` respectively in the dashboard at port 3000; the pinned CLI cannot
 register new domains via IaC. Production is not provisioned yet.
 Go module dependencies are pinned in `.railway/`.
-The shared deployment workflow requires a trusted Bookworm Linux/amd64
-`ci-railway` runner with Railway CLI 5.74.1, `crane`, Bash, Node,
-the repository's Rust toolchain, native build tools and `libssl-dev`, and
-Tailwind 4.3.5. The workflow installs Go 1.27.4 to evaluate Railway configuration.
+The shared deployment workflow runs on the trusted `railway/trixie/amd64`
+runner (`railway:trixie` image) with Railway CLI, `crane`, Bash, Node, Go
+(used to evaluate the Railway configuration), the repository's Rust toolchain,
+native build tools and `libssl-dev`, and Tailwind 4.3.5. The Trixie build
+runner must match the Trixie slim runtime base pinned in
+`.forgejo/scripts/package-image.sh`. Production validation runs on
+`node-24/freebsd/amd64`.
 Set `RAILWAY_PROJECT_ID` and package credentials
 `REGISTRY_USER` / `REGISTRY_TOKEN` for container and generic packages.
 Give Railway separate pull credentials for private images and disable automatic
