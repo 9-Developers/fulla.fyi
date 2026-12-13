@@ -2,7 +2,7 @@
 
 [![Discord](https://img.shields.io/discord/452233740408717313?color=b4befe&label=discord&labelColor=1e1e2e&logo=discord&style=flat)](https://discord.gg/KTgshSbEUU)
 [![License](https://img.shields.io/badge/License-BSD_3--Clause-89b4fa?labelColor=1e1e2e&logo=bsd&logoColor=white&style=flat)](https://opensource.org/license/bsd-3-clause)
-[![Deployment](https://git.9dev.tech/9-Developers/fulla.fyi/badges/workflows/staging.yml/badge.svg?branch=main&event=push&label=Deployment&labelColor=1e1e2e&style=flat&logo=forgejo&logoColor=white)](https://git.9dev.tech/9-Developers/fulla.fyi/actions?workflow=staging.yml)
+[![Build](https://git.9dev.tech/9-Developers/fulla.fyi/badges/workflows/build.yml/badge.svg?branch=main&event=push&label=Build&labelColor=1e1e2e&style=flat&logo=forgejo&logoColor=white)](https://git.9dev.tech/9-Developers/fulla.fyi/actions?workflow=build.yml)
 
 Fulla is a wishlist organizer in development for families and friends who want
 to share gift ideas from any retailer. You can create an account, sign in, and
@@ -19,7 +19,7 @@ From a checkout of this repository, you'll need:
   [`rust-toolchain.toml`](rust-toolchain.toml).
 - [Tailwind CLI 4.3.5](https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5).
   Put the executable for your platform on `PATH` as `tailwindcss`. Verify that
-  `tailwindcss --help` prints `v4.3.5` before building; CI and image releases use the same version.
+  `tailwindcss --help` prints `v4.3.5` before building; CI and Railway builds use the same version.
 - A PostgreSQL 18 database. If you have Docker, you can start one locally:
 
   ```sh
@@ -70,26 +70,18 @@ ready or 503 when the database is unavailable.
 
 ## Railway releases and rollback
 
-Staging builds a Linux/amd64 image. After Railway reports that deployment
-healthy, Forgejo records its commit and image digest in a staging receipt.
-Production tags promote that digest without rebuilding. Keep the successful
-run, its receipt, and the registry image for every supported release.
-Commits staged only by the old source workflow need a new image staging run.
+Railway builds from the GitHub mirror. Merging to `main` deploys staging
+(`beta.fulla.fyi`); moving the `production` branch to a release tag deploys
+production. Pull requests on GitHub get their own PR environment with an empty
+database. Railway runs `./fulla_fyi migrate` before each deployment takes
+traffic, and a failed migration stops that deployment.
 
-Before relying on image rollback, use Docker and the two retained digest
-references from the deployment logs to rehearse the upgrade on disposable
-PostgreSQL:
-
-```sh
-bash scripts/rehearse-rollback.sh "$PREVIOUS_IMAGE" "$STAGED_IMAGE"
-```
-
-The rehearsal starts each image, checks `/health`, then retries the previous
-image's migration command and startup against the upgraded database. A newer
-migration prevents an image-only rollback, even for additive SQL. In that
-case roll forward with a fix built for the migrated schema. Restoring a
-database backup is a separate recovery procedure and can lose later writes.
-Keep migrations compatible with the running binary during deployment.
+To roll back, redeploy an earlier deployment from the Railway dashboard. A
+newer migration prevents rolling back, even for additive SQL, because startup
+checks for an exact migration history. In that case roll forward with a fix
+built for the migrated schema. Restoring a database backup is a separate
+recovery procedure and can lose later writes. Keep migrations compatible with
+the running binary during deployment.
 
 ## Grafana Cloud
 

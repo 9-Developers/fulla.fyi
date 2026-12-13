@@ -94,7 +94,7 @@ out of source control and public assets, which are embedded in the executable.
 - `build.rs`: CSS compilation and declarations of fingerprinted files, directories, and stable URLs.
 - `src/static_assets.rs`: the generated site catalog, embedded bytes, and URL lookup for templates.
 - `migrations/`: SQLx PostgreSQL up/down migrations.
-- `.forgejo/workflows/`: build, security, and release deployment.
+- `.forgejo/workflows/`: build and security checks.
 
 Follow the Rust formatting and lint configuration in the repository. The manifest
 forbids unsafe code and denies `unwrap` and `expect`. Keep domain
@@ -189,15 +189,29 @@ sessions expire after seven days; anonymous form sessions expire after 30 minute
 
 Forgejo build CI uses `rust/freebsd/amd64` for license and Rust checks. Rust is
 supplied by the runner; the Rust job installs Tailwind 4.3.5 before checking formatting, strict
-Clippy, tests, and a locked build.
+Clippy, tests, and a locked build. It runs on pushes and pull requests.
 
 `checks.yml` uses `security/freebsd/amd64` runners with preinstalled Gitleaks, Semgrep,
-and Trivy. It runs on pushes to `main` and through `workflow_call`; pull requests
-currently run build checks only. There are no separate trusted/untrusted security
-workflows or Socket scan. Keep repository secrets out of untrusted PR jobs.
+and Trivy. It runs on pushes and through `workflow_call`. There are no separate
+trusted/untrusted security workflows or Socket scan. Keep repository secrets out
+of untrusted PR jobs. Forgejo checks do not gate Railway deployments.
 
-Forgejo reusable workflows accept `inputs` and `outputs` under `workflow_call`,
-not `secrets`. Pass secrets through the caller's `jobs.<job_id>.secrets` mapping.
+Railway builds and deploys from the GitHub mirror,
+`9-Developers/fulla.fyi`, with Railpack. `railpack.json` installs the pinned
+Tailwind CLI that `build.rs` needs. `main` deploys staging, the `production`
+branch deploys production, and pull requests opened on GitHub get PR
+environments based on staging. The service builds with
+`cargo build --release --locked && cp target/release/fulla_fyi fulla_fyi`,
+starts `./fulla_fyi`, and probes `/health`. From `/app`, Railway runs
+`./fulla_fyi migrate` before each deployment; startup validates the schema.
+See the [local setup](README.md#run-locally).
+
+To release, tag the commit on `main` as `vMAJOR.MINOR.PATCH`, then move the
+`production` branch to it:
+
+```sh
+git push origin v1.2.3^{commit}:refs/heads/production
+```
 
 Railway is configured through `.railway/railway.go`.
 The `fulla.fyi` partial manages the application and Postgres independently in
@@ -205,35 +219,9 @@ staging and production. Staging retains its existing 5 GB volume; production's
 database helper provisions a fresh volume. Register domains `beta.fulla.fyi` and
 `fulla.fyi` respectively in the dashboard at port 3000; the pinned CLI cannot
 register new domains via IaC. Production is not provisioned yet.
-Go module dependencies are pinned in `.railway/`.
-The shared deployment workflow runs on the trusted `railway/trixie/amd64`
-runner (`railway:trixie` image) with Railway CLI, `crane`, Bash, Node, Go
-(used to evaluate the Railway configuration), the repository's Rust toolchain,
-native build tools and `libssl-dev`, and Tailwind 4.3.5. The Trixie build
-runner must match the Trixie slim runtime base pinned in
-`.forgejo/scripts/package-image.sh`. Production validation runs on
-`node-24/freebsd/amd64`.
-Set `RAILWAY_PROJECT_ID` and package credentials
-`REGISTRY_USER` / `REGISTRY_TOKEN` for container and generic packages.
-Give Railway separate pull credentials for private images and disable automatic
-image updates. Preview with
-`railway config plan --environment staging` and apply with
-`railway config apply --environment staging`; configuration evaluation is
-separate from image promotion.
-
-Pushes to `main` deploy staging after build and security checks.
-Releases use validated `vMAJOR.MINOR.PATCH` tags whose commits are on `main`
-and have a successful staging deployment recorded in Forgejo run history.
-The shared `railway.yml` checks the digest, uses a saved IaC plan/apply,
-sets the service instance's image, and waits for that deployment's health result.
-Staging records the healthy commit/digest in the `<repository>-staging`
-generic package keyed by run ID. Production requires that exact receipt;
-retain receipts and images and restrict package writes. Concurrency is per environment.
-Use separate `RAILWAY_STAGING_TOKEN` and `RAILWAY_PRODUCTION_TOKEN` secrets,
-each scoped to its environment. The service name is `fulla.fyi`.
-Build CI includes Go and Node deployment-gate tests. The release executable is
-`/app/fulla_fyi`, and Railway probes `/health`. From `/app`, Railway runs `./fulla_fyi migrate`
-before deployment; startup validates the schema. See the [local setup](README.md#run-locally).
+Go module dependencies are pinned in `.railway/`. No workflow applies the
+configuration; run the operator commands below after changing `.railway/`.
+The service's GitHub source and branch are set in the Railway dashboard.
 
 ### Railway operator commands
 
@@ -254,5 +242,4 @@ IaC apply.
 
 To enable production, create an empty `production` environment. Link, plan,
 and apply as above using `production`, then configure the domain, DNS, and
-production-scoped secrets. Push a release tag after the commit's staging
-deployment succeeds; retain its Forgejo run history for the release gate.
+production-scoped secrets. Point the service at the `production` branch.
