@@ -2,7 +2,8 @@ name: Build
 
 on:
   push:
-  pull_request:
+    branches:
+      - "**"
   workflow_call:
 
 jobs:
@@ -32,7 +33,7 @@ jobs:
           diff -u licenses/rust.txt "$RUNNER_TEMP/rust-licenses.txt"
 
   rust:
-    name: Rust build
+    name: Rust
     runs-on: rust/freebsd/amd64
     timeout-minutes: 20
 
@@ -63,12 +64,25 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+      - name: Wait for PostgreSQL over the job network
+        shell: sh
+        run: |
+          set -eu
+          pkg install -y postgresql18-client
+          export PGCONNECT_TIMEOUT=2
+          for attempt in $(jot 30); do
+            if [ "$(psql -XAt "$DATABASE_URL" -c 'SELECT 1')" = 1 ]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "PostgreSQL did not answer SELECT 1 after 30 attempts" >&2
+          exit 1
+
       - name: Clippy
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Test
-        env:
-          SQLX_OFFLINE: "true"
         run: cargo test --locked --all-targets
 
       - name: Build
@@ -79,8 +93,8 @@ jobs:
 
       - name: Check local OTLP export
         env:
-          # Git blob of scripts/check_otlp.py in 9dev-site-lib.
-          OTLP_CHECK_BLOB: 616b15cd571f9a155b4299cce14483f8da15275f
+          # scripts/check_otlp.py from nine_dev_site_lib-v0.12.0.
+          OTLP_CHECK_BLOB: da577f8b48f426a5c1d45854448b0afa058e3f2d
         run: |
           git fetch --no-tags --no-write-fetch-head --depth=1 https://git.9dev.tech/9-Developers/9dev-site-lib.git "$OTLP_CHECK_BLOB"
           git cat-file blob "$OTLP_CHECK_BLOB" > "$RUNNER_TEMP/check_otlp.py"

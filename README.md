@@ -114,7 +114,7 @@ notices available at `/licenses`.
 [link-bsd-3]: https://opensource.org/license/bsd-3-clause
 [badge-workflow-build]: https://git.9dev.tech/9-Developers/fulla.fyi/badges/workflows/build.yml/badge.svg?branch=main&event=push&label=Build&labelColor=1e1e2e&style=flat&logo=forgejo&logoColor=white
 [link-workflow-build]: https://git.9dev.tech/9-Developers/fulla.fyi/actions?workflow=build.yml
-[badge-workflow-security]: https://git.9dev.tech/9-Developers/fulla.fyi/badges/workflows/checks.yml/badge.svg?branch=main&event=push&label=Security&labelColor=1e1e2e&style=flat&logo=trivy&logoColor=white
-[link-workflow-security]: https://git.9dev.tech/9-Developers/fulla.fyi/actions?workflow=checks.yml
+[badge-workflow-security]: https://git.9dev.tech/9-Developers/fulla.fyi/badges/workflows/security.yml/badge.svg?branch=main&event=push&label=Security&labelColor=1e1e2e&style=flat&logo=trivy&logoColor=white
+[link-workflow-security]: https://git.9dev.tech/9-Developers/fulla.fyi/actions?workflow=security.yml
 [badge-releases]: https://git.9dev.tech/9-Developers/fulla.fyi/badges/release.svg?color=cba6f7&labelColor=1e1e2e&style=flat&logo=codeberg&logoColor=white
 [link-releases]: https://git.9dev.tech/9-Developers/fulla.fyi/releases

@@ -187,14 +187,16 @@ sessions expire after seven days; anonymous form sessions expire after 30 minute
 
 ## CI and deployment
 
-Forgejo build CI uses `rust/freebsd/amd64` for license and Rust checks. Rust is
-supplied by the runner; the Rust job installs Tailwind 4.3.5 before checking formatting, strict
-Clippy, tests, and a locked build. It runs on pushes and pull requests.
+Forgejo `build.yml` uses `rust/freebsd/amd64` for license and Rust checks. Rust is
+supplied by the runner; the Rust job installs Tailwind 4.3.5, waits for disposable
+PostgreSQL 18, then checks formatting, strict Clippy, tests, a locked build, generated
+CSS, and local OTLP export.
 
-`checks.yml` uses `security/freebsd/amd64` runners with preinstalled Gitleaks, Semgrep,
-and Trivy. It runs on pushes and through `workflow_call`. There are no separate
-trusted/untrusted security workflows or Socket scan. Keep repository secrets out
-of untrusted PR jobs. Forgejo checks do not gate Railway deployments.
+`security.yml` uses `security/freebsd/amd64` runners with preinstalled Gitleaks, Semgrep,
+and Trivy, and uploads each scanner's SARIF report. Both workflows run on pushes to
+every branch and through `workflow_call`; pull requests are opened on GitHub, not
+Forgejo. There is no Socket scan in Forgejo. Forgejo checks do not gate Railway
+deployments.
 
 Railway builds and deploys from the GitHub mirror,
 `9-Developers/fulla.fyi`, with Railpack. `railpack.json` installs the pinned
