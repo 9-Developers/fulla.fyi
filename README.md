@@ -60,7 +60,7 @@ start Fulla. Exported values take precedence; parent directories are not searche
 | `DATABASE_URL`   | Required | PostgreSQL connection URL for migrations and the server.   |
 | `SESSION_SECURE` | `true`   | Set to `false` for local HTTP only. Keep `true` for HTTPS. |
 | `HOST`           | `0.0.0.0` | HTTP listen address (IPv4 or unbracketed IPv6). Server only. |
-| `PORT`           | `8080`   | HTTP listen port (1–65535). Railway sets `3000`. Server only. |
+| `PORT`           | `8080`   | HTTP listen port (1–65535). Server only.                     |
 | `RUST_LOG`       | `info`   | Logging filter.                                            |
 
 After updating Fulla, rerun the migration command before starting the server.

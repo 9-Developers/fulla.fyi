@@ -68,7 +68,7 @@ Tokio. Exported variables take precedence. Only server mode reads `HOST` and `PO
 | Variable   | Default | Purpose                  |
 | ---------- | ------- | ------------------------ |
 | `HOST`     | `0.0.0.0` | Listen address (IP literal) |
-| `PORT`     | `8080`  | Listen port; Railway sets `3000` |
+| `PORT`     | `8080`  | Listen port              |
 | `RUST_LOG` | `info`  | Tracing filter           |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | unset | Enables server-side OTLP logs and metrics |
 | `OTEL_EXPORTER_OTLP_HEADERS` | unset | Grafana authorization header, stored as a service secret |
@@ -219,7 +219,7 @@ Railway is configured through `.railway/railway.go`.
 The `fulla.fyi` partial manages the application and Postgres independently in
 staging and production. Staging retains its existing 5 GB volume; production's
 database helper provisions a fresh volume. Register domains `beta.fulla.fyi` and
-`fulla.fyi` respectively in the dashboard at port 3000; the pinned CLI cannot
+`fulla.fyi` respectively in the dashboard at port 8080; the pinned CLI cannot
 register new domains via IaC. Production is not provisioned yet.
 Go module dependencies are pinned in `.railway/`. No workflow applies the
 configuration; run the operator commands below after changing `.railway/`.
