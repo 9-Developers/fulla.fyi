@@ -219,9 +219,10 @@ Railway is configured through `.railway/railway.go`.
 The `fulla.fyi` partial manages the application and Postgres independently in
 staging and production. Staging retains its existing 5 GB volume; production's
 database helper provisions a fresh volume. Register domains `beta.fulla.fyi` and
-`fulla.fyi` respectively in the dashboard at port 8080, Fulla's default `PORT`.
-Neither IaC nor Railway sets `PORT`; if a service variable overrides it, target
-that port instead. The pinned CLI cannot register new domains via IaC. Production is not provisioned yet.
+`fulla.fyi` respectively in the dashboard, targeting the port in the deployment's
+`listening` log line. Railway injects `PORT` at runtime unless a service variable
+overrides it; IaC does not set it, and staging listens on 8080. The pinned CLI
+cannot register new domains via IaC. Production is not provisioned yet.
 Go module dependencies are pinned in `.railway/`. No workflow applies the
 configuration; run the operator commands below after changing `.railway/`.
 The service's GitHub source and branch are set in the Railway dashboard.
